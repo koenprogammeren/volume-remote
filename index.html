@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volume</title>
+<style>
+  body{font-family:sans-serif;text-align:center;padding:40px 20px;background:#111;color:#eee}
+  #p{font-size:72px;margin:24px 0}
+  input{width:100%;height:56px}
+  .row{display:flex;gap:12px;margin-top:28px}
+  button{flex:1;font-size:22px;padding:16px;border:0;border-radius:12px;background:#333;color:#eee}
+</style>
+</head>
+<body>
+<h2>Volume versterker</h2>
+<div id="p">--%</div>
+<input id="s" type="range" min="0" max="100" value="0">
+<div class="row">
+  <button onclick="step(-5)">&minus;</button>
+  <button onclick="step(5)">+</button>
+</div>
+<script>
+const s = document.getElementById('s'), p = document.getElementById('p');
+let t;
+function show(v){ s.value = v; p.textContent = v + '%'; }
+function send(v){
+  clearTimeout(t);
+  t = setTimeout(() => fetch('/set?level=' + v).then(r => r.json()).then(d => show(d.level)), 150);
+}
+function step(d){ const v = Math.max(0, Math.min(100, Number(s.value) + d)); show(v); send(v); }
+s.oninput = () => { p.textContent = s.value + '%'; send(s.value); };
+fetch('/get').then(r => r.json()).then(d => show(d.level));
+</script>
+</body>
+</html>
